@@ -14,7 +14,7 @@ func (s *Server) createPlan(w http.ResponseWriter, r *http.Request) {
 	}
 	plan, err := s.service.CreatePlan(r.Context(), r.PathValue("id"), input)
 	if err != nil {
-		writeDomainError(w, fmt.Errorf("create plan request failed: %v", err))
+		writeDomainError(w, fmt.Errorf("create plan request failed: %w", err))
 		return
 	}
 	writeJSON(w, http.StatusCreated, plan)

@@ -41,6 +41,8 @@ func (s *Service) AddObservation(ctx context.Context, planID string, input Obser
 	if err := s.store.AppendObservation(item); err != nil {
 		return domain.Observation{}, err
 	}
+	s.discardChecklist(specimen.ID)
+	s.discardReadiness(plan.ID)
 	if err := s.publish(ctx, string(domain.EventObservationAdded), plan.SpecimenID, plan.ID); err != nil {
 		return domain.Observation{}, err
 	}

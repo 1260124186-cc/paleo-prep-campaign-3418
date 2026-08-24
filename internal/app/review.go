@@ -22,7 +22,7 @@ func (s *Service) ReviewPlan(ctx context.Context, planID string, input ReviewInp
 	if err := domain.ValidateReviewablePlan(plan, s.store.ObservationsForPlan(planID)); err != nil {
 		return domain.Review{}, err
 	}
-	specimen, err := s.store.GetSpecimen(s.currentWorkflowSpecimen())
+	specimen, err := s.store.GetSpecimen(plan.SpecimenID)
 	if err != nil {
 		return domain.Review{}, err
 	}

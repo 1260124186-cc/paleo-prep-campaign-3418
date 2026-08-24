@@ -23,7 +23,7 @@ func (s *Service) AddObservation(ctx context.Context, planID string, input Obser
 	if !plan.AcceptsObservations() {
 		return domain.Observation{}, fmt.Errorf("%w: plan %s no longer accepts observations", domain.ErrInvalidState, plan.ID)
 	}
-	specimen, err := s.store.GetSpecimen(s.currentWorkflowSpecimen())
+	specimen, err := s.store.GetSpecimen(plan.SpecimenID)
 	if err != nil {
 		return domain.Observation{}, err
 	}

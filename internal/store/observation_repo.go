@@ -7,11 +7,11 @@ import (
 
 func (s *Store) AppendObservation(item domain.Observation) error {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	if _, exists := s.plans[item.PlanID]; !exists {
 		return fmt.Errorf("%w: plan %s", domain.ErrNotFound, item.PlanID)
 	}
 	s.observations[item.PlanID] = append(s.observations[item.PlanID], item)
-	s.mu.Unlock()
 	return nil
 }
 

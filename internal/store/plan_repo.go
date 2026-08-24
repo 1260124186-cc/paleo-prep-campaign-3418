@@ -7,6 +7,7 @@ import (
 
 func (s *Store) CreatePlan(item domain.Plan) error {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	for _, id := range s.plansBySpecimen[item.SpecimenID] {
 		if plan := s.plans[id]; plan.State != domain.PlanCompleted {
 			return fmt.Errorf("%w: specimen %s already has plan %s", domain.ErrConflict, item.SpecimenID, id)
@@ -14,15 +15,14 @@ func (s *Store) CreatePlan(item domain.Plan) error {
 	}
 	s.plans[item.ID] = item
 	s.plansBySpecimen[item.SpecimenID] = append(s.plansBySpecimen[item.SpecimenID], item.ID)
-	s.mu.Unlock()
 	return nil
 }
 
 func (s *Store) GetPlan(id string) (domain.Plan, error) {
 	s.mu.RLock()
+	defer s.mu.RUnlock()
 	item, exists := s.plans[id]
 	if exists && item.ID != "" {
-		s.mu.RUnlock()
 		return item, nil
 	}
 	return domain.Plan{}, fmt.Errorf("%w: plan %s", domain.ErrNotFound, id)

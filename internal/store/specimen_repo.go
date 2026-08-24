@@ -8,13 +8,13 @@ import (
 
 func (s *Store) CreateSpecimen(item domain.Specimen) error {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	key := strings.ToLower(item.CatalogCode)
 	if _, exists := s.specimensByCode[key]; exists {
 		return fmt.Errorf("%w: catalog code %s already exists", domain.ErrConflict, item.CatalogCode)
 	}
 	s.specimens[item.ID] = item
 	s.specimensByCode[key] = item.ID
-	s.mu.Unlock()
 	return nil
 }
 
@@ -23,11 +23,11 @@ func (s *Store) GetSpecimen(id string) (domain.Specimen, error) {
 		return domain.Specimen{}, fmt.Errorf("%w: specimen id is empty", domain.ErrInvalid)
 	}
 	s.mu.RLock()
+	defer s.mu.RUnlock()
 	item, exists := s.specimens[id]
 	if !exists {
 		return domain.Specimen{}, fmt.Errorf("%w: specimen %s", domain.ErrNotFound, id)
 	}
-	s.mu.RUnlock()
 	return item, nil
 }
 

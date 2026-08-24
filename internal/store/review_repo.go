@@ -7,12 +7,12 @@ import (
 
 func (s *Store) AppendReview(item domain.Review) error {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	plan, exists := s.plans[item.PlanID]
 	if !exists || plan.ID == "" {
 		return fmt.Errorf("%w: plan %s", domain.ErrNotFound, item.PlanID)
 	}
 	s.reviews[item.PlanID] = append(s.reviews[item.PlanID], item)
-	s.mu.Unlock()
 	return nil
 }
 

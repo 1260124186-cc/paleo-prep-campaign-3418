@@ -1,0 +1,14 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "PORT=18089 go run ./cmd/paleo-prep",
+    "startup_timeout_seconds": 25,
+    "health": {"url": "http://127.0.0.1:18089/healthz", "method": "GET", "status": 200, "contains": "ok"},
+    "api": {"url": "http://127.0.0.1:18089/api/dashboard", "method": "GET", "status": 200, "contains": "specimens"}
+  },
+  "workflow_checks": [
+    {"workflow_id": "receive-specimen", "url": "http://127.0.0.1:18089/api/specimens", "method": "POST", "body": "{\"catalog_code\":\"PC-100\",\"locality\":\"North Ridge\",\"material\":\"shale\"}", "status": 201, "contains": "PC-100"},
+    {"workflow_id": "prepare-observation", "url": "http://127.0.0.1:18089/api/specimens/sp-000001/plans", "method": "POST", "body": "{\"technique\":\"micro-cleaning\",\"risk_level\":\"medium\"}", "status": 201, "contains": "active"},
+    {"workflow_id": "review-plan", "url": "http://127.0.0.1:18089/api/plans/pl-000001/observations", "method": "POST", "body": "{\"stage\":\"cleaning\",\"note\":\"matrix is stable after gentle cleaning\",\"observer\":\"audit\"}", "status": 201, "contains": "cleaning"}
+  ]
+}

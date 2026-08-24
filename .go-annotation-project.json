@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "name": "paleo-prep-campaign",
+  "summary": "古生物标本制备协同服务，覆盖接收、制备观察和同行复核流程。",
+  "user_roles": ["制备员", "复核员", "馆藏协调员"],
+  "entities": ["标本", "制备方案", "阶段观察", "复核意见"],
+  "workflows": [
+    {
+      "id": "receive-specimen",
+      "name": "接收标本",
+      "actor": "制备员",
+      "entry": "POST /api/specimens",
+      "steps": ["校验馆藏编号、发现区域和材质", "创建 received 状态标本并发布接收事件"],
+      "success": "返回新标本编号和 received 状态",
+      "failure": "空字段或重复馆藏编号返回业务错误",
+      "verification": "POST /api/specimens 后查询标本摘要"
+    },
+    {
+      "id": "prepare-observation",
+      "name": "建立制备方案并登记观察",
+      "actor": "制备员",
+      "entry": "POST /api/specimens/{id}/plans 与 POST /api/plans/{id}/observations",
+      "steps": ["为已接收标本建立 active 方案", "登记不同制备阶段的观察并刷新摘要"],
+      "success": "摘要展示方案和最新观察阶段",
+      "failure": "结束方案、未知阶段或无内容观察被拒绝",
+      "verification": "创建方案后连续发送两条观察请求"
+    },
+    {
+      "id": "review-plan",
+      "name": "提交并复核方案",
+      "actor": "制备员与复核员",
+      "entry": "POST /api/plans/{id}/submit 与 POST /api/plans/{id}/reviews",
+      "steps": ["确认观察覆盖后提交方案", "复核员批准或退回并同步标本状态"],
+      "success": "批准后方案完成且标本进入 preserved",
+      "failure": "观察不足或未提交方案不能复核",
+      "verification": "提交方案后发送批准复核请求并查询摘要"
+    }
+  ],
+  "module_plan": [
+    {"package": "internal/domain", "workflow_ids": ["receive-specimen", "prepare-observation", "review-plan"]},
+    {"package": "internal/store", "workflow_ids": ["receive-specimen", "prepare-observation", "review-plan"]},
+    {"package": "internal/app", "workflow_ids": ["receive-specimen", "prepare-observation", "review-plan"]},
+    {"package": "internal/api", "workflow_ids": ["receive-specimen", "prepare-observation", "review-plan"]},
+    {"package": "internal/notify", "workflow_ids": ["receive-specimen", "prepare-observation", "review-plan"]}
+  ],
+  "interfaces": [
+    {"kind": "http", "path": "/api/specimens", "workflow_ids": ["receive-specimen"]},
+    {"kind": "http", "path": "/api/specimens/{id}/plans", "workflow_ids": ["prepare-observation"]},
+    {"kind": "http", "path": "/api/plans/{id}/reviews", "workflow_ids": ["review-plan"]}
+  ]
+}

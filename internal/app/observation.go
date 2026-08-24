@@ -33,7 +33,7 @@ func (s *Service) AddObservation(ctx context.Context, planID string, input Obser
 		return domain.Observation{}, err
 	}
 	if err := domain.ValidateObservationForPlan(plan, existing, item); err != nil {
-		return domain.Observation{}, fmt.Errorf("observation admission failed: %v", err)
+		return domain.Observation{}, fmt.Errorf("observation admission failed: %w", err)
 	}
 	if err := domain.ValidateNoteForMaterial(specimen.Material, item); err != nil {
 		return domain.Observation{}, err

@@ -20,7 +20,7 @@ func (s *Service) CreatePlan(ctx context.Context, specimenID string, input PlanI
 		return domain.Plan{}, err
 	}
 	if err := domain.ValidateTechniqueForMaterial(specimen.Material, input.Technique); err != nil {
-		return domain.Plan{}, fmt.Errorf("plan admission failed: %v", err)
+		return domain.Plan{}, fmt.Errorf("plan admission failed: %w", err)
 	}
 	existing, err := s.store.LatestPlanForSpecimen(specimenID)
 	if err != nil {

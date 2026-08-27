@@ -21,7 +21,7 @@ func (s *Service) ReviewPlan(ctx context.Context, planID string, input ReviewInp
 		return domain.Review{}, err
 	}
 	if err := domain.ValidateReviewablePlan(plan, s.store.ObservationsForPlan(planID)); err != nil {
-		return domain.Review{}, fmt.Errorf("review admission failed: %v", err)
+		return domain.Review{}, fmt.Errorf("review admission failed: %w", err)
 	}
 	specimen, err := s.store.GetSpecimen(plan.SpecimenID)
 	if err != nil {

@@ -16,7 +16,7 @@ func (s *Service) SubmitPlan(ctx context.Context, planID string) (domain.Plan, e
 	}
 	observations := s.store.ObservationsForPlan(planID)
 	if err := domain.ValidateSubmissionReadiness(plan, observations); err != nil {
-		return domain.Plan{}, fmt.Errorf("submission admission failed: %v", err)
+		return domain.Plan{}, fmt.Errorf("submission admission failed: %w", err)
 	}
 	specimen, err := s.store.GetSpecimen(plan.SpecimenID)
 	if err != nil {

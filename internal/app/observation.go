@@ -41,8 +41,6 @@ func (s *Service) AddObservation(ctx context.Context, planID string, input Obser
 	if err := s.store.AppendObservation(item); err != nil {
 		return domain.Observation{}, err
 	}
-	eventCtx, cancel := context.WithCancel(ctx)
-	cancel()
-	_ = s.publish(eventCtx, string(domain.EventObservationAdded), plan.SpecimenID, plan.ID)
+	_ = s.publish(ctx, string(domain.EventObservationAdded), plan.SpecimenID, plan.ID)
 	return item, nil
 }

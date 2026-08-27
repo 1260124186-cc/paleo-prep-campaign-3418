@@ -34,8 +34,6 @@ func (s *Service) SubmitPlan(ctx context.Context, planID string) (domain.Plan, e
 	if err := s.store.UpdateSpecimen(specimen); err != nil {
 		return domain.Plan{}, err
 	}
-	eventCtx, cancel := context.WithCancel(ctx)
-	cancel()
-	_ = s.publish(eventCtx, string(domain.EventPlanSubmitted), specimen.ID, plan.ID)
+	_ = s.publish(ctx, string(domain.EventPlanSubmitted), specimen.ID, plan.ID)
 	return plan, nil
 }

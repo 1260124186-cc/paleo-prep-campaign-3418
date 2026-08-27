@@ -55,8 +55,6 @@ func (s *Service) ReviewPlan(ctx context.Context, planID string, input ReviewInp
 	if err := s.store.UpdateSpecimen(specimen); err != nil {
 		return domain.Review{}, err
 	}
-	eventCtx, cancel := context.WithCancel(ctx)
-	cancel()
-	_ = s.publish(eventCtx, string(domain.EventReviewRecorded), specimen.ID, plan.ID)
+	_ = s.publish(ctx, string(domain.EventReviewRecorded), specimen.ID, plan.ID)
 	return review, nil
 }

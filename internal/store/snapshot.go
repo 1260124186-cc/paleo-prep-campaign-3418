@@ -21,6 +21,7 @@ func (s *Store) Summary(specimenID string) (domain.Summary, error) {
 	summary.Plan = plan
 	observations := s.ObservationsForPlan(plan.ID)
 	summary.ObservationCount = len(observations)
+	summary.ReviewCount = s.ReviewCount(plan.ID)
 	coverage := domain.ObservationCoverage(observations)
 	for stage := range coverage {
 		summary.CoveredStages = append(summary.CoveredStages, stage)

@@ -26,3 +26,9 @@ func (s *Store) LatestReview(planID string) *domain.Review {
 	result := items[len(items)-1]
 	return &result
 }
+
+func (s *Store) ReviewCount(planID string) int {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return len(s.reviews[planID])
+}

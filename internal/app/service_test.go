@@ -67,7 +67,7 @@ func TestSubmitAndApprovePlan(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if summary.Specimen.State != domain.SpecimenPreserved || summary.Plan.State != domain.PlanCompleted {
+	if summary.Specimen.State != domain.SpecimenPreserved || summary.Plan.State != domain.PlanCompleted || summary.ReviewCount != 1 {
 		t.Fatalf("completion state mismatch: %#v", summary)
 	}
 }
